@@ -11,14 +11,14 @@
 为学习、工作与长期目标打造的本地优先时间管理应用。用计划确定方向，用专注完成当下，用复盘看见长期变化。
 
 <p>
-  <a href="https://github.com/Dvesiz/chronos/releases/download/v2.7.15/Chronos-2.7.15.apk"><strong>下载 Android APK</strong></a>
+  <a href="https://github.com/Dvesiz/chronos/releases/download/v2.7.16/Chronos-2.7.16.apk"><strong>下载 Android APK</strong></a>
   ·
   <a href="https://dvesiz.github.io/chronos/app/"><strong>在线体验</strong></a>
   ·
   <a href="https://dvesiz.github.io/chronos/"><strong>产品官网</strong></a>
 </p>
 
-[![Version](https://img.shields.io/badge/version-2.7.15-FF5A1F?style=flat-square)](https://github.com/Dvesiz/chronos/releases/tag/v2.7.15)
+[![Version](https://img.shields.io/badge/version-2.7.16-FF5A1F?style=flat-square)](https://github.com/Dvesiz/chronos/releases/tag/v2.7.16)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://github.com/Dvesiz/chronos/releases/latest)
 [![Pages](https://img.shields.io/github/actions/workflow/status/Dvesiz/chronos/pages.yml?branch=main&label=GitHub%20Pages&style=flat-square)](https://github.com/Dvesiz/chronos/actions/workflows/pages.yml)
 [![Release](https://img.shields.io/github/actions/workflow/status/Dvesiz/chronos/release.yml?branch=main&label=release&style=flat-square)](https://github.com/Dvesiz/chronos/actions/workflows/release.yml)
@@ -220,6 +220,7 @@ chronos/
 
 | 版本 | 主要变化 |
 |:---|:---|
+| **2.7.16** | 修复高优先级 bug：多标签页 IndexedDB 竞态条件、Schema 迁移完整性检查、番茄钟过期检查。所有 34 个测试通过，代码审查完成。 |
 | **2.7.15** | 验证码通过后即可登录，首次同步失败会在后台重试。修复会话续期失败后无法重试、跨设备同步覆盖本地编辑，以及旧任务列表导致的保存异常。 |
 | **2.7.13** | 修复设备启动时旧计划覆盖云端运行计时；任务同步改为按稳定 ID 提交字段差异；移除页面顶部激励标题，增加系统跟随主题。 |
 | **2.7.7** | 番茄钟加入正计时；完成平板设置页布局、安全区域和系统 inset 修复；同步状态 schema v3 与本地持久化收口。 |
