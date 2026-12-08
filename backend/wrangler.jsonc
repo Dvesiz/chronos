@@ -13,8 +13,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "chronos-db",
-      "database_id": "6688a72a-7a76-41bd-9ffb-b1351baee2ea",
+      "database_name": "chronos-db-apac",
+      "database_id": "5b88a522-aee7-4e8c-a6bd-945b1c643acc",
       "migrations_dir": "migrations"
     }
   ]
