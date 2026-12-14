@@ -646,6 +646,8 @@ function ensureToday() {
       tasks: state.template.map(t => cloneTask(t, k)),
       createdAt: Date.now()
     };
+    // 单独记录自动生成的计划，随后对任务的修改按字段同步。
+    queueCloudSync();
     save();
   } else if (dedupeTodayTemplateTasks(k)) {
     save();

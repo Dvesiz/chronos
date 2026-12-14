@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { applyOps } from '../backend/src/core.js';
 
 const source = readFileSync(new URL('../app/src/main/assets/www/cloud-sync.js', import.meta.url), 'utf8');
 
@@ -570,6 +571,52 @@ test('普通快照保留尚未保存的任务备注，并在对账后上传', as
   assert.equal(current.note, '本机备注');
   assert.equal(current.focus, 90);
   assert.deepEqual(uploads, [{ op: 'set', path: ['note'], value: '本机备注' }]);
+});
+
+test('恢复旧设备时补建当天计划不会覆盖云端已经开始的计时', async () => {
+  const date = '2026-12-14';
+  const initialTask = { id: `${date}:math`, templateId: 'math', status: 'todo', focusStart: null, modified: false, note: '' };
+  const phoneTask = { ...initialTask, status: 'doing', focusStart: 1760000000000, modified: true };
+  const tabletTask = { id: 'tablet-only', title: '平板新任务' };
+  const phoneOnly = { id: 'phone-only', title: '手机新任务' };
+  let remote = { days: { [date]: { createdAt: 10, tasks: [phoneTask, phoneOnly] } } };
+  const snapshot = deferred();
+  const events = [];
+  let current = { days: {} };
+  let reads = 0;
+  const harness = createHarness(async (url, options) => {
+    if (url.endsWith('/head')) return response({ headSeq: 2, revision: 2 });
+    if (url.endsWith('/snapshot')) return ++reads === 1 ? response({ state: current, headSeq: 1, revision: 1 }) : snapshot.promise;
+    if (url.endsWith('/events')) {
+      const [event] = JSON.parse(options.body).events;
+      events.push(event);
+      remote = applyOps(remote, event.ops, event.deleteEntities);
+      return response({ accepted: [{ eventId: event.eventId }], state: remote, headSeq: 3, revision: 3 });
+    }
+    if (url.endsWith('/ack')) return response({ ok: true });
+    throw new Error(`unexpected request ${url}`);
+  });
+  harness.api.init({ get: () => current, apply: next => { current = next; } });
+  await tick();
+
+  const syncing = harness.api.syncNow();
+  await tick();
+  current.days[date] = { createdAt: 20, tasks: [initialTask, tabletTask] };
+  harness.api.queueState(current);
+  current.days[date].tasks[0] = { ...initialTask, note: '平板备注' };
+  harness.api.queueState(current);
+  snapshot.resolve(response({ state: remote, headSeq: 2, revision: 2 }));
+  await syncing;
+
+  const expected = [{ ...phoneTask, note: '平板备注' }, phoneOnly, tabletTask];
+  assert.equal(current.days[date].createdAt, 10);
+  assert.deepEqual(JSON.parse(JSON.stringify(current.days[date].tasks)), expected);
+  assert.deepEqual(remote.days[date].tasks, expected);
+  assert.deepEqual(events.map(event => event.ops), [[{
+    op: 'set', path: ['days', date, 'tasks', '@id:' + initialTask.id, 'note'], value: '平板备注'
+  }, {
+    op: 'set', path: ['days', date, 'tasks', '@id:tablet-only'], value: tabletTask
+  }]]);
 });
 
 test('普通轮询在网络恢复且游标未变时清除旧错误', async () => {

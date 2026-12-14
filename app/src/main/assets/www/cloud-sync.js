@@ -672,7 +672,26 @@
           else parent.push(clone(op.value));
         }
       } else if (op.op === 'remove') delete parent[last];
-      else if (op.op === 'set') parent[last] = clone(op.value);
+      else if (op.op === 'set') {
+        var previousDay = op.path.length === 2 && op.path[0] === 'days' && parent[last];
+        var incomingDay = op.value;
+        if (isObject(previousDay) && isObject(incomingDay) &&
+            Array.isArray(previousDay.tasks) && Array.isArray(incomingDay.tasks)) {
+          // 同一天可在两台设备分别生成。旧设备的整天记录里包含默认任务，
+          // 只能补充云端缺少的项目。之后单独入队的字段修改照常重放。
+          var day = Object.assign({}, clone(incomingDay), previousDay);
+          ['tasks', 'partialFocus'].forEach(function (key) {
+            if (!Array.isArray(incomingDay[key])) return;
+            var items = Array.isArray(previousDay[key]) ? previousDay[key] : [];
+            var ids = new Set(items.map(arrayItemId));
+            day[key] = items.concat(incomingDay[key].filter(function (item) {
+              var id = arrayItemId(item);
+              return id === null || !ids.has(id);
+            }).map(clone));
+          });
+          parent[last] = day;
+        } else parent[last] = clone(op.value);
+      }
     });
     return root;
   }
