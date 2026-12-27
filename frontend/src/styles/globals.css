@@ -1,0 +1,190 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --sat: 0px;
+  --sab: 0px;
+  --kb: 0px;
+  --accent: #E8521A;
+  --accent-soft: rgba(232, 82, 26, 0.12);
+  --surface-canvas: #f4f3ef;
+  --surface-ink: #16161a;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --accent: #FF632B;
+  --accent-soft: rgba(255, 99, 43, 0.16);
+  --surface-canvas: #0a0b0f;
+  --surface-ink: #f5f5f7;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: var(--surface-ink);
+}
+
+/* Safe-area padding helpers for Android WebView edge-to-edge */
+.safe-top {
+  padding-top: max(12px, var(--sat, env(safe-area-inset-top, 0px)));
+}
+
+.safe-bottom-dock {
+  bottom: calc(16px + var(--sab, env(safe-area-inset-bottom, 0px)));
+}
+
+.safe-scroll-pad {
+  padding-bottom: calc(128px + var(--sab, env(safe-area-inset-bottom, 0px)) + var(--kb, 0px));
+}
+
+/* Multi-layered CSS Liquid Glass surface for lite mode & nested translucent vessels */
+.glass-surface-lite {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.64) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(20, 20, 28, 0.04),
+    0 12px 36px -12px rgba(24, 20, 18, 0.09),
+    0 2px 8px rgba(24, 20, 18, 0.04);
+}
+
+.dark .glass-surface-lite {
+  background: linear-gradient(155deg, rgba(38, 40, 48, 0.72) 0%, rgba(22, 23, 29, 0.64) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 18px 44px -14px rgba(0, 0, 0, 0.55),
+    0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+/* Subtle architectural hairline grid for Liquid Glass edge refraction */
+.chronos-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(20, 18, 16, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 18, 16, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.dark .chronos-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Refined micro-grain texture overlay to eliminate flat digital surfaces */
+.chronos-grain {
+  background-image: radial-gradient(rgba(20, 18, 16, 0.05) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+.dark .chronos-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+/* Floating Dock single-layer Liquid Glass pill */
+.chronos-dock {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.58) 100%);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 18px 42px -12px rgba(24, 20, 18, 0.16),
+    0 4px 12px rgba(24, 20, 18, 0.06);
+}
+
+.dark .chronos-dock {
+  background: linear-gradient(160deg, rgba(44, 46, 56, 0.74) 0%, rgba(24, 25, 32, 0.66) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 22px 50px -12px rgba(0, 0, 0, 0.65),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Consistent focus ring & refined scrollbars */
+*:focus-visible {
+  outline-color: var(--accent);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(20, 20, 28, 0.14);
+  border-radius: 999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Soft page entrance */
+@keyframes pageRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.chronos-page-enter {
+  animation: pageRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -18vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 105vh, 0) rotate(680deg);
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  animation: confettiFall var(--d, 2.2s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece,
+  .chronos-page-enter {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

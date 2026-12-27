@@ -29,3 +29,5 @@ run/
 
 # 本地截图验证产物
 .tmp-shots/
+
+frontend/node_modules/

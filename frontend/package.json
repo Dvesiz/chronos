@@ -1,0 +1,35 @@
+{
+  "name": "chronos-liquid-frontend",
+  "private": true,
+  "version": "2.7.18",
+  "type": "module",
+  "scripts": {
+    "sync:glass": "node scripts/sync-liquid-glass.mjs",
+    "dev:app": "vite --config vite.app.config.ts",
+    "dev:site": "vite --config vite.site.config.ts",
+    "build:app": "vite build --config vite.app.config.ts",
+    "build:site": "vite build --config vite.site.config.ts",
+    "build": "npm run build:app && npm run build:site",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.8",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.0",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  }
+}

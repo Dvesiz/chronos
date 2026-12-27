@@ -21,10 +21,14 @@
     return String(global.CHRONOS_API_BASE || '').replace(/\/$/, '');
   }
 
-  function hasSession() {
+  function readSession() {
     try {
-      return !!JSON.parse(localStorage.getItem('chronos.cloud.session.v1') || 'null');
-    } catch (e) { return false; }
+      return JSON.parse(localStorage.getItem('chronos.cloud.session.v1') || 'null');
+    } catch (e) { return null; }
+  }
+
+  function hasSession() {
+    return !!readSession();
   }
 
   function enabled() {
@@ -79,10 +83,14 @@
         body: lines.join('\n')
       });
 
+      var session = readSession();
+      var headers = { 'content-type': 'application/json' };
+      if (session && session.accessToken) headers.authorization = 'Bearer ' + session.accessToken;
+
       // 用 keepalive，页面正在崩溃/关闭时也能尽量发出去
       fetch(apiBase() + '/v1/feedback', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: headers,
         body: body,
         keepalive: true
       }).catch(function () { /* 上报失败就算了，绝不打扰用户 */ });

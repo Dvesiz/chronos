@@ -27,6 +27,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Build Liquid Glass frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
       - name: Run regression tests
         working-directory: backend
         run: |

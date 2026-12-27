@@ -88,9 +88,22 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                // 首次 inset 可能早于页面脚本注册，页面完成后重新分发一次。
-                view.post(view::requestApplyInsets);
-                view.postDelayed(view::requestApplyInsets, 250);
+                // 首次 inset 可能早于页面脚本注册，页面完成后无条件补发缓存值并重新请求一次。
+                if (lastTop >= 0 || lastBottom >= 0 || lastIme >= 0) {
+                    dispatchInsets(Math.max(0, lastTop), Math.max(0, lastBottom), Math.max(0, lastIme));
+                }
+                view.post(() -> {
+                    view.requestApplyInsets();
+                    if (lastTop >= 0 || lastBottom >= 0 || lastIme >= 0) {
+                        dispatchInsets(Math.max(0, lastTop), Math.max(0, lastBottom), Math.max(0, lastIme));
+                    }
+                });
+                view.postDelayed(() -> {
+                    view.requestApplyInsets();
+                    if (lastTop >= 0 || lastBottom >= 0 || lastIme >= 0) {
+                        dispatchInsets(Math.max(0, lastTop), Math.max(0, lastBottom), Math.max(0, lastIme));
+                    }
+                }, 250);
             }
 
             @Override
@@ -269,6 +282,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void dispatchInsets(int t, int b, int ime) {
+        if (web == null) return;
+        String js = "window.__applyInsets && window.__applyInsets(" + t + "," + b + "," + ime + ");";
+        web.post(() -> {
+            if (web != null) web.evaluateJavascript(js, null);
+        });
+    }
+
     private void applyInsetsListener() {
         web.setOnApplyWindowInsetsListener((v, insets) -> {
             int top = 0, barsBottom = 0, imeBottom = 0;
@@ -291,8 +312,7 @@ public class MainActivity extends Activity {
                 lastTop = t;
                 lastBottom = b;
                 lastIme = ime;
-                String js = "window.__applyInsets && window.__applyInsets(" + t + "," + b + "," + ime + ");";
-                web.post(() -> web.evaluateJavascript(js, null));
+                dispatchInsets(t, b, ime);
             }
             return insets;
         });
@@ -599,9 +619,13 @@ public class MainActivity extends Activity {
         if (web != null) {
             web.evaluateJavascript(
                     "(function(){" +
+                            "if(window.__handleBack)return window.__handleBack();" +
                             // 打卡动效最优先：返回键只收起它
                             "var cb=document.getElementById('celebrate');" +
                             "if(cb&&cb.classList.contains('open')){var c=document.getElementById('cbClose');if(c)c.click();return '1';}" +
+                            // 退出专注确认框优先于全屏专注层：先收起确认框
+                            "var pe=document.getElementById('pomoExit');" +
+                            "if(pe&&pe.classList.contains('open')){var st=document.getElementById('pomoStay');if(st)st.click();return '1';}" +
                             // 专注界面优先：返回键只收起它，不退出 app
                             "var im=document.getElementById('immerse');" +
                             "if(im&&im.classList.contains('open')){var b=document.getElementById('imExit');if(b)b.click();return '1';}" +

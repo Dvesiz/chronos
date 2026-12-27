@@ -54,6 +54,12 @@ jobs:
           fi
           echo "tag 与 manifest 版本一致：$TAG"
 
+      - name: Build Liquid Glass frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
       - name: Run regression tests
         working-directory: backend
         run: |

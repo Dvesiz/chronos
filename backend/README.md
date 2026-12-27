@@ -1,83 +1,53 @@
-# Chronos API
+# Chronos 后端
 
-Cloudflare Worker API for Chronos accounts, local-first sync, feedback, and release checks.
+这个 Worker 处理邮箱验证码登录、设备间同步、反馈和版本查询。账号和同步记录存在 Cloudflare D1，验证码邮件由 Resend 发送。只在本机排计划和计时的话，不需要运行后端。
 
-## Local setup
+## 本地运行
 
-1. Install Node.js 22+ and Wrangler 4+.
-2. From this directory run `npm install`.
-3. Run local D1 migrations:
+在 `backend/` 目录下使用 Node.js 22 运行：
 
-```powershell
+```bash
+npm ci
 npm run db:migrate:local
 ```
 
-4. Add local secrets in `backend/.dev.vars` (this file is ignored):
+要测试邮箱登录，在同一目录建一个 `.dev.vars`，填写自己的密钥：
 
-```text
-JWT_SECRET=replace-with-a-long-random-secret
-RESEND_API_KEY=replace-with-a-new-resend-key
+```dotenv
+JWT_SECRET=your-local-signing-secret
+RESEND_API_KEY=your-resend-api-key
 ```
 
-5. Start the Worker:
+在 [wrangler.jsonc](wrangler.jsonc) 里把 `RESEND_FROM_EMAIL` 改成 Resend 已验证域名下的发件地址。`.dev.vars` 留在本机。
 
-```powershell
-npm run dev
+运行 `npm run dev` 后，本地地址默认为 `http://localhost:8787`。要连到本地服务，把前端 [cloud-config.js](../app/src/main/assets/www/cloud-config.js) 中的 API 地址换成这个地址，`APP_ORIGIN` 则设为加载前端的网页地址。
+
+前后端测试也从这个目录运行：
+
+```bash
+npm run test:all
 ```
 
-The local API is normally at `http://localhost:8787`.
+## 部署到自己的账号
 
-## Production deployment
+1. 用 Wrangler 登录自己的 Cloudflare 账号。需要新建 D1 时，运行 `npx wrangler d1 create chronos-db --location apac`。
+2. 编辑 [wrangler.jsonc](wrangler.jsonc)，将 `DB` 绑定里的 `database_name` 和 `database_id` 换成自己的数据库，再填好 `APP_ORIGIN` 和 `RESEND_FROM_EMAIL`。
+3. 核对数据库后，运行迁移，设置密钥并部署。
 
-Production credentials must be newly rotated values stored only as Worker Secrets. Never commit or print them. Credentials for unrelated services must not be copied into this Worker.
-
-1. Authenticate Wrangler with the Cloudflare account that owns the Worker and D1 database.
-2. Create the database:
-
-```powershell
-npx wrangler d1 create chronos-db --location apac --update-config
-```
-
-3. Confirm the generated `database_id` in `wrangler.jsonc`.
-4. Apply the production migration:
-
-```powershell
+```bash
 npm run db:migrate:remote
-```
-
-5. Set secrets without putting values in Git. Use newly rotated values only:
-
-```powershell
 npx wrangler secret put JWT_SECRET
 npx wrangler secret put RESEND_API_KEY
-```
-
-`RESEND_FROM_EMAIL=system@mail.donghangyu.dpdns.org` is configured as a non-secret Worker variable; the domain must be verified in Resend.
-
-6. Deploy:
-
-```powershell
 npm run deploy
 ```
 
-7. Set `window.CHRONOS_API_BASE` in the release-specific `cloud-config.js` to the deployed Worker URL before building the APK or publishing the browser demo.
+网页发布或 APK 打包前，把部署后的 Worker 地址填进 [cloud-config.js](../app/src/main/assets/www/cloud-config.js)。
 
-## API overview
+## 接口在哪
 
-- `POST /v1/auth/send-code`: send a one-time email code.
-- `POST /v1/auth/verify`: create a user/session or sign in.
-- `POST /v1/auth/refresh`: rotate a refresh session.
-- `POST /v1/auth/logout`: revoke the current session.
-- `GET /v1/sync/snapshot`: fetch the current cloud state.
-- `POST /v1/sync/events`: append idempotent state operations.
-- `GET /v1/sync/head`: read the latest server sequence.
-- `GET /v1/sync/events?after=<seq>`: read later events.
-- `POST /v1/sync/ack`: acknowledge a device sync cursor.
-- `GET /v1/sync/devices`: list active, dormant, and revoked devices.
-- `POST /v1/sync/devices/revoke`: revoke a device so it no longer blocks event archival.
-- `PATCH /v1/account/profile`: update nickname/avatar.
-- `DELETE /v1/account/delete`: permanently delete account and cloud data.
-- `POST /v1/feedback`: submit feedback.
-- `GET /v1/app/latest`: read the latest release record.
+- `/v1/auth/` 下是验证码、登录、续期和退出。
+- `/v1/sync/` 下是快照、同步事件和设备管理。
+- `/v1/account/` 下是个人资料和账号删除。
+- 反馈用 `POST /v1/feedback`，版本查询用 `GET /v1/app/latest`。
 
-The client remains local-first. If the API base is empty or the network is unavailable, the existing local data and JSON import/export continue to work. From the repository root, run `cd backend && npm run test:all` to execute the backend and frontend regression suites together.
+[路由和处理逻辑](src/index.js) · [数据库迁移](migrations/) · [返回项目首页](../README.md)
